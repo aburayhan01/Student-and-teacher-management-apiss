@@ -1,0 +1,304 @@
+
+//login
+
+
+let jsonData=pm.response.json()
+let token = jsonData.authToken
+pm.collectionVariables.set("key", token)
+pm.environment.set("key", token);
+
+
+
+
+//Raw schema validation
+
+
+
+
+pm.test("Status code will be 200", function () {
+    pm.response.to.have.status(200);
+});
+
+
+//Schema Validation using raw code
+
+pm.test("Schema Validation from student list", function () {
+
+    const responseJson = pm.response.json();
+
+    // Check response is array
+    pm.expect(responseJson).to.be.an("array");
+
+    const expectStudentSchema = {
+        "_id": "string",
+        "name": "string",
+        "email": "string",
+        "department": "string",
+        "registrationId": "number",
+        "age": "number"
+    };
+
+    responseJson.forEach((student, index) => {
+
+        for (let key in expectStudentSchema) {
+
+            // Check property exists
+            pm.expect(student, "Missing field").to.have.property(key);
+
+            // Check data type
+            pm.expect(typeof student[key], "Invalid type")
+                .to.equal(expectStudentSchema[key]);
+        }
+    });
+
+});
+
+
+
+
+//Schema Validation using tv4 function
+
+
+
+pm.test("Schema validation using tv4", function () {
+
+    const responseJson = pm.response.json();
+
+    pm.expect(responseJson).to.be.an("array");
+
+    const expectedStudentSchema = {
+        
+            type: "object",
+            required: ["_id", "name", "email", "department", "registrationId", "age"],
+            properties: {
+                _id: { type: "string" },
+                name: { type: "string" },
+                email: { type: "string" },
+                department: { type: "string" },
+                registrationId: { type: "number" },
+                age: { type: "number" }
+            }
+        }
+
+      responseJson.forEach((student, index)=>{
+        const isValid = tv4.validate(student,expectedStudentSchema);
+        pm.expect(isValid, "mismatch").to.be.true;
+
+      });
+
+    });
+
+
+
+
+//Create Student request vs responce
+
+
+//pre request
+
+let registrationId = Math.floor(Math.random()*10000)
+console.log(registrationId)
+
+pm.collectionVariables.set("Registration Id",registrationId)
+
+
+
+
+//post responce
+
+pm.test("Status code will be 201", function(){
+    pm.response.to.have.status(201);
+})
+
+
+let requestBody = JSON.parse(pm.request.body.raw);
+let responseBody = pm.response.json();
+
+pm.test("Response name matches request name", function () {
+    pm.expect(responseBody.name).to.equal(requestBody.name);
+});
+
+pm.test("Response Email matches request Email", function () {
+    pm.expect(responseBody.Email).to.equal(requestBody.Email);
+});
+
+pm.test("Response Departmant matches request department", function () {
+    pm.expect(responseBody.department).to.equal(requestBody.department);
+});
+
+pm.test("Response registrationId matches request registrationId", function () {
+    pm.expect(responseBody.registrationId).to.equal(requestBody.registrationId);
+});
+
+pm.test("Response age matches request age", function () {
+    pm.expect(responseBody.age).to.equal(requestBody.age);
+});
+
+
+
+
+
+
+//Create Student validation with require message
+
+
+//pre request
+
+
+let registrationId = Math.floor(Math.random()*10000)
+console.log(registrationId)
+
+pm.collectionVariables.set("Registration Id",registrationId)
+
+
+
+//post responce
+
+
+pm.test("student creation fails for missing Email (Required fail)", function () {
+    pm.expect(pm.response.code).to.be.oneOf([400,422]);
+})
+
+pm.test("Proper error massage Validation for Email", function(){
+    const res = pm.response.json();
+    let errorMessage = res.error;
+    console.log(errorMessage);
+    pm.expect(errorMessage).to.eql("Email is required");
+});
+
+
+
+
+
+
+
+//Create Student validation with require message
+
+
+//pre request
+
+let registrationId = Math.floor(Math.random()*10000)
+console.log(registrationId)
+
+pm.collectionVariables.set("Registration Id",registrationId)
+
+
+
+//post responce
+
+pm.test("responce has correct properties", function(){
+
+    const rec = pm.response.json();
+    pm.expect(rec).to.have.property("_id");
+    pm.expect(rec).to.have.property("name");
+    pm.expect(rec).to.have.property("email");
+    pm.expect(rec).to.have.property("age");
+    pm.expect(rec).to.have.property("registrationId");
+    pm.expect(rec).to.have.property("department");
+    
+});
+
+
+
+
+
+
+
+
+
+
+
+
+// api req e rakha hoice, jekhane list theke random nam set 1st (Get Student and store ramdom name)
+//kore rekhe, sei nam k query param kore pathano .2nd (Get Student  name filter)
+
+
+
+
+//1st part. (Get Student and store ramdom name)
+
+
+let response = pm.response.json();
+
+let name = response.map(student => student.name);
+
+let randomIndex = Math.floor(Math.random() * name.length);
+
+let randomName = name[randomIndex];
+console.log(randomName);
+
+pm.collectionVariables.set("randomName", randomName);
+
+
+
+//2nd part  (Get Student  name filter)
+
+let response = pm.response.json();
+
+let name = response.map(student => student.name);
+
+let randomIndex = Math.floor(Math.random() * name.length);
+
+let randomName = name[randomIndex];
+console.log(randomName);
+
+pm.collectionVariables.set("randomName", randomName);
+
+
+
+
+
+
+
+
+//get student and store random object
+
+
+//body
+{
+        "name": "Test {{$randomFirstName}}",
+        "email": "{{$randomEmail}}",
+        "department": "CSE",
+        "registrationId":{{Registration Id}} ,
+        "age": 26
+    }
+
+
+
+//post response
+
+
+let response = pm.response.json();
+
+let randomIndex = Math.floor(Math.random() * response.length);
+
+let randomStudent = response[randomIndex];
+
+pm.collectionVariables.set("studentName", randomStudent.name);
+pm.collectionVariables.set("studentEmail", randomStudent.email);
+pm.collectionVariables.set("studentDepartment", randomStudent.department);
+pm.collectionVariables.set("studentRegistrationId", randomStudent.registrationId);
+pm.collectionVariables.set("studentAge", randomStudent.age);
+
+console.log("Randomly selected student: ", randomStudent);
+
+
+
+
+
+//Get student object filter
+
+
+
+//post response
+
+let response = pm.response.json();
+let expectname = pm.collectionVariables.get("studentName");
+
+
+pm.test("Check if the response contains the correct name", function (){
+    response.forEach(function(student){
+        pm.expect(student.name.toLowerCase()).to.eql(expectname.toLowerCase());
+    });
+});
+

@@ -1,0 +1,918 @@
+{
+  "info": {
+    "_postman_id": "aa06db1f-0ab3-45ec-b5ec-346f6a020bc1",
+    "name": "Student and teacher management apis",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "38568115",
+    "_collection_link": "https://go.postman.co/collection/38568115-aa06db1f-0ab3-45ec-b5ec-346f6a020bc1?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "let jsonData=pm.response.json()\r",
+              "let token = jsonData.authToken\r",
+              "pm.collectionVariables.set(\"key\", token)\r",
+              "pm.environment.set(\"key\", token);"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"username\": \"admin\",\r\n  \"password\": \"password123\"\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURLS}}:5171/login",
+          "host": [
+            "{{baseURLS}}"
+          ],
+          "port": "5171",
+          "path": [
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GetStudent Raw schema validation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code will be 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "\r",
+              "//Schema Validation\r",
+              "\r",
+              "pm.test(\"Schema Validation from student list\", function () {\r",
+              "\r",
+              "    const responseJson = pm.response.json();\r",
+              "\r",
+              "    // Check response is array\r",
+              "    pm.expect(responseJson).to.be.an(\"array\");\r",
+              "\r",
+              "    const expectStudentSchema = {\r",
+              "        \"_id\": \"string\",\r",
+              "        \"name\": \"string\",\r",
+              "        \"email\": \"string\",\r",
+              "        \"department\": \"string\",\r",
+              "        \"registrationId\": \"number\",\r",
+              "        \"age\": \"number\"\r",
+              "    };\r",
+              "\r",
+              "    responseJson.forEach((student, index) => {\r",
+              "\r",
+              "        for (let key in expectStudentSchema) {\r",
+              "\r",
+              "            // Check property exists\r",
+              "            pm.expect(student, \"Missing field\").to.have.property(key);\r",
+              "\r",
+              "            // Check data type\r",
+              "            pm.expect(typeof student[key], \"Invalid type\")\r",
+              "                .to.equal(expectStudentSchema[key]);\r",
+              "        }\r",
+              "    });\r",
+              "\r",
+              "});\r",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseURLS}}:5171/api/student",
+          "host": [
+            "{{baseURLS}}"
+          ],
+          "port": "5171",
+          "path": [
+            "api",
+            "student"
+          ],
+          "query": [
+            {
+              "key": "",
+              "value": null,
+              "type": "text",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GetStudent tv4 Schema validation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Schema validation using tv4\", function () {\r",
+              "\r",
+              "    const responseJson = pm.response.json();\r",
+              "\r",
+              "    pm.expect(responseJson).to.be.an(\"array\");\r",
+              "\r",
+              "    const expectedStudentSchema = {\r",
+              "        \r",
+              "            type: \"object\",\r",
+              "            required: [\"_id\", \"name\", \"email\", \"department\", \"registrationId\", \"age\"],\r",
+              "            properties: {\r",
+              "                _id: { type: \"string\" },\r",
+              "                name: { type: \"string\" },\r",
+              "                email: { type: \"string\" },\r",
+              "                department: { type: \"string\" },\r",
+              "                registrationId: { type: \"number\" },\r",
+              "                age: { type: \"number\" }\r",
+              "            }\r",
+              "        }\r",
+              "\r",
+              "      responseJson.forEach((student, index)=>{\r",
+              "        const isValid = tv4.validate(student,expectedStudentSchema);\r",
+              "        pm.expect(isValid, \"mismatch\").to.be.true;\r",
+              "\r",
+              "      });\r",
+              "\r",
+              "    });"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseURLS}}:5171/api/student",
+          "host": [
+            "{{baseURLS}}"
+          ],
+          "port": "5171",
+          "path": [
+            "api",
+            "student"
+          ],
+          "query": [
+            {
+              "key": "",
+              "value": null,
+              "type": "text",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create Student request vs responce",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "let registrationId = Math.floor(Math.random()*10000)\r",
+              "console.log(registrationId)\r",
+              "\r",
+              "pm.collectionVariables.set(\"Registration Id\",registrationId)"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code will be 201\", function(){\r",
+              "    pm.response.to.have.status(201);\r",
+              "})\r",
+              "\r",
+              "\r",
+              "let requestBody = JSON.parse(pm.request.body.raw);\r",
+              " responseBody = pm.response.json();\r",
+              "\r",
+              "pm.test(\"Response name matches request name\", function () {\r",
+              "    pm.expect(responseBody.name).to.equal(requestBody.name);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Response Email matches request Email\", function () {\r",
+              "    pm.expect(responseBody.Email).to.equal(requestBody.Email);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Response Departmant matches request department\", function () {\r",
+              "    pm.expect(responseBody.department).to.equal(requestBody.department);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Response registrationId matches request registrationId\", function () {\r",
+              "    pm.expect(responseBody.registrationId).to.equal(requestBody.registrationId);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Response age matches request age\", function () {\r",
+              "    pm.expect(responseBody.age).to.equal(requestBody.age);\r",
+              "});\r",
+              "\r",
+              "\r",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "   {\r\n        \"name\": \"Test {{$randomFirstName}}\",\r\n        \"email\": \"{{$randomEmail}}\",\r\n        \"department\": \"CSE\",\r\n        \"registrationId\":{{Registration Id}} ,\r\n        \"age\": 26\r\n    }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURLS}}:5171/api/student",
+          "host": [
+            "{{baseURLS}}"
+          ],
+          "port": "5171",
+          "path": [
+            "api",
+            "student"
+          ],
+          "query": [
+            {
+              "key": "",
+              "value": null,
+              "type": "text",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create Student validation wirh required message",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "let registrationId = Math.floor(Math.random()*10000)\r",
+              "console.log(registrationId)\r",
+              "\r",
+              "pm.collectionVariables.set(\"Registration Id\",registrationId)"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"student creation fails for missing Email (Required fail)\", function () {\r",
+              "    pm.expect(pm.response.code).to.be.oneOf([400,422]);\r",
+              "})\r",
+              "\r",
+              "pm.test(\"Proper error massage Validation for Email\", function(){\r",
+              "    const res = pm.response.json();\r",
+              "    let errorMessage = res.error;\r",
+              "    console.log(errorMessage);\r",
+              "    pm.expect(errorMessage).to.eql(\"Email is required\");\r",
+              "});\r",
+              "\r",
+              "\r",
+              "\r",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "   {\r\n        \"name\": \"Test {{$randomFirstName}}\",\r\n        //\"email\": \"{{$randomEmail}}\",\r\n        \"department\": \"CSE\",\r\n        \"registrationId\":{{Registration Id}} ,\r\n        \"age\": 26\r\n    }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURLS}}:5171/api/student",
+          "host": [
+            "{{baseURLS}}"
+          ],
+          "port": "5171",
+          "path": [
+            "api",
+            "student"
+          ],
+          "query": [
+            {
+              "key": "",
+              "value": null,
+              "type": "text",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create Student validation without required message",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "let registrationId = Math.floor(Math.random()*10000)\r",
+              "console.log(registrationId)\r",
+              "\r",
+              "pm.collectionVariables.set(\"Registration Id\",registrationId)"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"responce has correct properties\", function(){\r",
+              "\r",
+              "    const rec = pm.response.json();\r",
+              "    pm.expect(rec).to.have.property(\"_id\");\r",
+              "    pm.expect(rec).to.have.property(\"name\");\r",
+              "    pm.expect(rec).to.have.property(\"email\");\r",
+              "    pm.expect(rec).to.have.property(\"age\");\r",
+              "    pm.expect(rec).to.have.property(\"registrationId\");\r",
+              "    pm.expect(rec).to.have.property(\"department\");\r",
+              "    \r",
+              "});\r",
+              "\r",
+              "\r",
+              "\r",
+              "\r",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "   {\r\n        \"name\": \"Test {{$randomFirstName}}\",\r\n        \"email\": \"{{$randomEmail}}\",\r\n        \"department\": \"CSE\",\r\n        \"registrationId\":{{Registration Id}} ,\r\n        \"age\": 26\r\n    }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURLS}}:5171/api/student",
+          "host": [
+            "{{baseURLS}}"
+          ],
+          "port": "5171",
+          "path": [
+            "api",
+            "student"
+          ],
+          "query": [
+            {
+              "key": "",
+              "value": null,
+              "type": "text",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Student and store ramdom name",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "let response = pm.response.json();\r",
+              "\r",
+              "let name = response.map(student => student.name);\r",
+              "\r",
+              "let randomIndex = Math.floor(Math.random() * name.length);\r",
+              "\r",
+              "let randomName = name[randomIndex];\r",
+              "console.log(randomName);\r",
+              "\r",
+              "pm.collectionVariables.set(\"randomName\", randomName);"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "   {\r\n        \"name\": \"Test {{$randomFirstName}}\",\r\n        \"email\": \"{{$randomEmail}}\",\r\n        \"department\": \"CSE\",\r\n        \"registrationId\":{{Registration Id}} ,\r\n        \"age\": 26\r\n    }"
+        },
+        "url": {
+          "raw": "{{baseURLS}}:5171/api/student",
+          "host": [
+            "{{baseURLS}}"
+          ],
+          "port": "5171",
+          "path": [
+            "api",
+            "student"
+          ],
+          "query": [
+            {
+              "key": "",
+              "value": null,
+              "type": "text",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Student Name Fliter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "let response = pm.response.json();\r",
+              "let expectname = pm.collectionVariables.get(\"randomName\");\r",
+              "\r",
+              "\r",
+              "pm.test(\"Check if the response contains the correct name\", function (){\r",
+              "    response.forEach(function(student){\r",
+              "        pm.expect(student.name.toLowerCase()).to.eql(expectname.toLowerCase());\r",
+              "    });\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "   {\r\n        \"name\": \"Test {{$randomFirstName}}\",\r\n        \"email\": \"{{$randomEmail}}\",\r\n        \"department\": \"CSE\",\r\n        \"registrationId\":{{Registration Id}} ,\r\n        \"age\": 26\r\n    }"
+        },
+        "url": {
+          "raw": "{{baseURLS}}:5171/api/student?name={{randomName}}",
+          "host": [
+            "{{baseURLS}}"
+          ],
+          "port": "5171",
+          "path": [
+            "api",
+            "student"
+          ],
+          "query": [
+            {
+              "key": "name",
+              "value": "{{randomName}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Student and store ramdom age",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "\r",
+              "\r",
+              "let response = pm.response.json();\r",
+              "\r",
+              "pm.test(\"Response is array\", function () {\r",
+              "    pm.expect(response).to.be.an(\"array\");\r",
+              "});\r",
+              "\r",
+              "if (response.length > 0) {\r",
+              "\r",
+              "    let randomIndex = Math.floor(Math.random() * response.length);\r",
+              "\r",
+              "    let randomAge = response[randomIndex].age;\r",
+              "\r",
+              "    console.log(\"Random Age:\", randomAge);\r",
+              "\r",
+              "    pm.collectionVariables.set(\"randomAge\", randomAge);\r",
+              "}"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "   {\r\n        \"name\": \"Test {{$randomFirstName}}\",\r\n        \"email\": \"{{$randomEmail}}\",\r\n        \"department\": \"CSE\",\r\n        \"registrationId\":{{Registration Id}} ,\r\n        \"age\": 25\r\n    }"
+        },
+        "url": {
+          "raw": "{{baseURLS}}:5171/api/student",
+          "host": [
+            "{{baseURLS}}"
+          ],
+          "port": "5171",
+          "path": [
+            "api",
+            "student"
+          ],
+          "query": [
+            {
+              "key": "",
+              "value": null,
+              "type": "text",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Student age Fliter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "let response = pm.response.json();\r",
+              "let expectedAge = Number(pm.collectionVariables.get(\"randomAge\"));\r",
+              "\r",
+              "pm.test(\"Response is array\", function () {\r",
+              "    pm.expect(response).to.be.an(\"array\");\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Check if all students have the filtered age\", function () {\r",
+              "\r",
+              "    response.forEach(function(student){\r",
+              "        pm.expect(student.age).to.eql(expectedAge);\r",
+              "    });\r",
+              "\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "   {\r\n        \"name\": \"Test {{$randomFirstName}}\",\r\n        \"email\": \"{{$randomEmail}}\",\r\n        \"department\": \"CSE\",\r\n        \"registrationId\":{{Registration Id}} ,\r\n        \"age\": 25\r\n    }"
+        },
+        "url": {
+          "raw": "{{baseURLS}}:5171/api/student?age={{randomAge}}",
+          "host": [
+            "{{baseURLS}}"
+          ],
+          "port": "5171",
+          "path": [
+            "api",
+            "student"
+          ],
+          "query": [
+            {
+              "key": "age",
+              "value": "{{randomAge}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Student and store ramdom object",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "let response = pm.response.json();\r",
+              "\r",
+              "let randomIndex = Math.floor(Math.random() * response.length);\r",
+              "\r",
+              "let randomStudent = response[randomIndex];\r",
+              "\r",
+              "pm.collectionVariables.set(\"studentName\", randomStudent.name);\r",
+              "pm.collectionVariables.set(\"studentEmail\", randomStudent.email);\r",
+              "pm.collectionVariables.set(\"studentDepartment\", randomStudent.department);\r",
+              "pm.collectionVariables.set(\"studentRegistrationId\", randomStudent.registrationId);\r",
+              "pm.collectionVariables.set(\"studentAge\", randomStudent.age);\r",
+              "\r",
+              "console.log(\"Randomly selected student: \", randomStudent);"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "   {\r\n        \"name\": \"Test {{$randomFirstName}}\",\r\n        \"email\": \"{{$randomEmail}}\",\r\n        \"department\": \"CSE\",\r\n        \"registrationId\":{{Registration Id}} ,\r\n        \"age\": 26\r\n    }"
+        },
+        "url": {
+          "raw": "{{baseURLS}}:5171/api/student",
+          "host": [
+            "{{baseURLS}}"
+          ],
+          "port": "5171",
+          "path": [
+            "api",
+            "student"
+          ],
+          "query": [
+            {
+              "key": "",
+              "value": null,
+              "type": "text",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Student object filter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "let response = pm.response.json();\r",
+              "let expectname = pm.collectionVariables.get(\"studentName\");\r",
+              "\r",
+              "\r",
+              "pm.test(\"Check if the response contains the correct name\", function (){\r",
+              "    response.forEach(function(student){\r",
+              "        pm.expect(student.name.toLowerCase()).to.eql(expectname.toLowerCase());\r",
+              "    });\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "   {\r\n        \"name\": \"Test {{$randomFirstName}}\",\r\n        \"email\": \"{{$randomEmail}}\",\r\n        \"department\": \"CSE\",\r\n        \"registrationId\":{{Registration Id}} ,\r\n        \"age\": 26\r\n    }"
+        },
+        "url": {
+          "raw": "{{baseURLS}}:5171/api/student?name={{studentName}}",
+          "host": [
+            "{{baseURLS}}"
+          ],
+          "port": "5171",
+          "path": [
+            "api",
+            "student"
+          ],
+          "query": [
+            {
+              "key": "name",
+              "value": "{{studentName}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "key",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImFkbWluIiwiaWF0IjoxNzcxNzU0MjgyLCJleHAiOjE3NzE4NDA2ODJ9.fqzRDrxwSj02FsUgynK64OmBmZTIhJWJip85OZFMZeU"
+    },
+    {
+      "key": "Registration Id",
+      "value": 4881
+    },
+    {
+      "key": "randomName",
+      "value": "Tust Eloisa"
+    },
+    {
+      "key": "studentName",
+      "value": "Callie"
+    },
+    {
+      "key": "studentEmail",
+      "value": "Tony75@hotmail.com"
+    },
+    {
+      "key": "studentDepartment",
+      "value": "CSE"
+    },
+    {
+      "key": "studentRegistrationId",
+      "value": 5984
+    },
+    {
+      "key": "studentAge",
+      "value": 25
+    },
+    {
+      "key": "baseURLS",
+      "value": "http://54.255.195.111"
+    },
+    {
+      "key": "randomAge",
+      "value": 25
+    }
+  ]
+}
